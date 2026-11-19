@@ -6,16 +6,22 @@
     <h2>FoodExpress</h2>
     <h3>Create an Account</h3>
 
-    <form>
-        <input type="text" placeholder="Full Name" required />
+    <form id="register-form">
+        <input type="text" id="full-name"
+               placeholder="Full Name" required />
 
-        <input type="email" placeholder="Email" required />
+        <input type="email" id="email"
+               placeholder="Email" required />
 
-        <input type="password" placeholder="Password" required />
+        <input type="password" id="password"
+               placeholder="Password" minlength="6" required />
 
-        <input type="password" placeholder="Confirm Password" required />
+        <input type="password" id="confirm-password"
+               placeholder="Confirm Password" minlength="6" required />
 
-        <button type="submit">Register</button>
+        <p id="register-message" role="status" aria-live="polite"></p>
+
+        <button type="submit" id="register-button">Register</button>
     </form>
 
     <p>
@@ -23,3 +29,5 @@
         <a asp-controller="Account" asp-action="Login">Login</a>
     </p>
 </div>
+
+<script type="module" src="~/js/register.js"></script>

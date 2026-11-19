@@ -1,0 +1,33 @@
+
+{
+  "meals": {
+    "1": {
+      "name": "Classic Burger",
+      "description": "Beef patty, cheddar cheese, lettuce, tomato and special sauce.",
+      "price": 8.99,
+      "image": "burger.png",
+      "category": "burgers"
+    },
+    "2": {
+      "name": "Pepperoni Pizza",
+      "description": "Pizza with cheese and pepperoni.",
+      "price": 12.99,
+      "image": "Pizza.png",
+      "category": "pizzas"
+    },
+    "3": {
+      "name": "Grilled Chicken",
+      "description": "Grilled chicken with vegetables.",
+      "price": 11.99,
+      "image": "chicken.png",
+      "category": "chicken"
+    },
+    "4": {
+      "name": "Pasta Bolognese",
+      "description": "Pasta with tomato and meat sauce.",
+      "price": 10.99,
+      "image": "pasta.png",
+      "category": "pasta"
+    }
+  }
+}

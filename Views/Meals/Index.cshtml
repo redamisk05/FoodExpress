@@ -6,69 +6,19 @@
     <h1>Our Menu</h1>
     <p>Choose your favorite meal!</p>
 
-
-<div class="menu-categories">
-    <button onclick="filterMeals('all')">All Meals</button>
-    <button onclick="filterMeals('burgers')">Burgers</button>
-    <button onclick="filterMeals('pizzas')">Pizzas</button>
-    <button onclick="filterMeals('chicken')">Chicken</button>
-    <button onclick="filterMeals('pasta')">Pasta</button>
-</div>
-
-
-    <div class="menu-list">
-
-        <div class="menu-card" data-category="burgers">
-        <a asp-controller="Meals" asp-action="Details" asp-route-id="1">
-            <img src="~/images/burger.png" alt="Classic Burger" />
-        </a>
-            <h3>Classic Burger</h3>
-            <p>Beef patty, cheese and lettuce</p>
-            <h4>$8.99</h4>
-            <button type="button" onclick="addMealToCart(1, 'Classic Burger', 8.99, 'burger.png')">
-    Add to Cart
-</button>
-        </div>
-
-        <div class="menu-card" data-category="pizzas">
-        <a asp-controller="Meals" asp-action="Details" asp-route-id="2">
-            <img src="~/images/Pizza.png" alt="Pepperoni Pizza" />
-        </a>
-            <h3>Pepperoni Pizza</h3>
-            <p>Pizza with cheese and pepperoni</p>
-            <h4>$12.99</h4>
-            <button type="button" onclick="addMealToCart(2, 'Pepperoni Pizza', 12.99, 'Pizza.png')">
-    Add to Cart
-</button>
-        </div>
-
-        <div class="menu-card" data-category="chicken">
-        <a asp-controller="Meals" asp-action="Details" asp-route-id="3">
-            <img src="~/images/chicken.png" alt="Grilled Chicken" />
-        </a>
-            <h3>Grilled Chicken</h3>
-            <p>Grilled chicken with vegetables</p>
-            <h4>$11.99</h4>
-            <button type="button" onclick="addMealToCart(3, 'Grilled Chicken', 11.99, 'chicken.png')">
-    Add to Cart
-</button>
-        </div>
-
-        <div class="menu-card" data-category="pasta">
-        <a asp-controller="Meals" asp-action="Details" asp-route-id="4">
-            <img src="~/images/pasta.png" alt="Pasta Bolognese" />
-        </a>
-            <h3>Pasta Bolognese</h3>
-            <p>Pasta with tomato and meat sauce</p>
-            <h4>$10.99</h4>
-            <button type="button" onclick="addMealToCart(4, 'Pasta Bolognese', 10.99, 'pasta.png')">
-    Add to Cart
-</button>
-        </div>
-
+    <div class="menu-categories">
+        <button onclick="filterMeals('all')">All Meals</button>
+        <button onclick="filterMeals('burgers')">Burgers</button>
+        <button onclick="filterMeals('pizzas')">Pizzas</button>
+        <button onclick="filterMeals('chicken')">Chicken</button>
+        <button onclick="filterMeals('pasta')">Pasta</button>
     </div>
+
+    <!-- Meals loaded from Firebase -->
+    <div id="firebase-meals" class="menu-list"></div>
 </div>
 
+<script type="module" src="~/js/meals.js"></script>
 
 <script>
     function filterMeals(category) {
@@ -86,7 +36,7 @@
     function addMealToCart(id, name, price, image) {
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-        let existingMeal = cart.find(item => item.id === id);
+        let existingMeal = cart.find(item => Number(item.id) === Number(id));
 
         if (existingMeal) {
             existingMeal.quantity += 1;
@@ -107,4 +57,3 @@
         alert(name + " added to cart!");
     }
 </script>
-
