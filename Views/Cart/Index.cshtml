@@ -15,9 +15,10 @@
         <p>Subtotal: $<span id="subtotal">0.00</span></p>
         <p>Total: $<span id="total">0.00</span></p>
 
-        <button class="checkout-btn" type="button">
-            Proceed to Checkout
-        </button>
+        <button class="checkout-btn" type="button"
+        onclick="proceedToCheckout()">
+    Proceed to Checkout
+</button>
     </div>
 
 </div>
@@ -95,6 +96,15 @@
 
         displayCart();
     }
+    function proceedToCheckout() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    window.location.href = "/Checkout";
+}
     displayCart();
 </script>

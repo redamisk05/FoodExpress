@@ -1,0 +1,46 @@
+@model string
+
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<div class="payment-page">
+
+    <h1>Secure Payment</h1>
+    <p>Complete your payment to place your order.</p>
+
+    <div class="payment-box">
+
+        <h2>Payment Information</h2>
+
+        <h3>Total: $<span id="payment-total">0.00</span></h3>
+
+        <form id="payment-form">
+
+            <div id="payment-element"></div>
+
+            <button id="submit" class="payment-btn" disabled>
+                Pay Now
+            </button>
+
+            <div id="message"></div>
+
+        </form>
+
+        <a href="/Checkout">Back to Checkout</a>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://js.stripe.com/v3/"></script>
+
+    <script>
+        const stripe = Stripe('@Model');
+    </script>
+
+    <script type="module" src="~/js/payment.js"></script>
+
+}

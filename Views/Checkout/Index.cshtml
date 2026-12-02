@@ -1,0 +1,64 @@
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="checkout-page">
+
+    <h1>Checkout</h1>
+    <p>Complete your delivery information.</p>
+
+    <form id="checkout-form">
+
+        <div class="checkout-container">
+
+            <div class="checkout-information">
+
+                <h2>Delivery Information</h2>
+
+                <label>Full Name</label>
+                <input type="text" id="full-name" required />
+
+                <label>Email Address</label>
+                <input type="email" id="email" required />
+
+                <label>Phone Number</label>
+                <input type="tel" id="phone" required />
+
+                <label>Delivery Address</label>
+                <input type="text" id="address" required />
+
+                <label>City</label>
+                <input type="text" id="city" required />
+
+                <label>Postal Code</label>
+                <input type="text" id="postal-code" required />
+
+            </div>
+
+            <div class="checkout-summary">
+
+                <h2>Order Summary</h2>
+
+                <div id="checkout-items"></div>
+
+                <hr />
+
+                <h3>Total: $<span id="checkout-total">0.00</span></h3>
+
+                <button type="submit" id="payment-button" disabled>
+                    Pay with Stripe
+                </button>
+
+                <p>Secure online payment</p>
+
+                <p id="checkout-message"></p>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+<script type="module" src="~/js/checkout.js"></script>
