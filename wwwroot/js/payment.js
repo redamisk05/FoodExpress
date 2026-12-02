@@ -8,8 +8,11 @@ const message = document.getElementById("message");
 const button = document.getElementById("submit");
 
 let elements;
+let orderId;
+let currentUser;
 
 onAuthStateChanged(auth, async function (user) {
+    currentUser = user;
 
     if (!user) {
         window.location.href = "/Account/Login";
@@ -20,6 +23,12 @@ onAuthStateChanged(auth, async function (user) {
     let deliveryInformation = JSON.parse(
         sessionStorage.getItem("deliveryInformation")
     );
+    let checkoutId = sessionStorage.getItem("checkoutId");
+
+    if (!checkoutId) {
+        window.location.href = "/Checkout";
+        return;
+    }
 
     if (!deliveryInformation) {
         window.location.href = "/Checkout";
@@ -51,6 +60,7 @@ onAuthStateChanged(auth, async function (user) {
             },
 
             body: JSON.stringify({
+                checkoutId: checkoutId,
                 items: items,
                 deliveryInformation: deliveryInformation
             })
@@ -66,6 +76,7 @@ onAuthStateChanged(auth, async function (user) {
 
         document.getElementById("payment-total").textContent =
             (data.amount / 100).toFixed(2);
+        orderId = data.orderId;
 
         elements = stripe.elements({
             clientSecret: data.clientSecret,
@@ -119,8 +130,29 @@ form.addEventListener("submit", async function (event) {
             button.disabled = false;
         }
         else if (paymentIntent && paymentIntent.status === "succeeded") {
-            message.textContent = "Payment successful!";
-            message.style.color = "green";
+
+            let token = await currentUser.getIdToken();
+
+            let response = await fetch("/verify-payment", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    orderId: orderId
+                })
+            });
+
+            if (response.ok) {
+                message.textContent = "Payment successful! Order confirmed.";
+                message.style.color = "green";
+            }
+            else {
+                message.textContent =
+                    "Payment received, but order verification failed.";
+                message.style.color = "red";
+            }
         }
         else {
             message.textContent = "Payment awaiting confirmation.";

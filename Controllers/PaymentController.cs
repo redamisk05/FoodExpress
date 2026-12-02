@@ -1,10 +1,12 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Stripe;
 using FoodExpress.Models;
 using FirebaseAdmin.Auth;
 using System.Text.Json;
+using FoodExpress.Services;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace FoodExpress.Controllers;
 
@@ -12,9 +14,14 @@ public class PaymentController : Controller
 {
     private readonly StripeSettings _settings;
 
-    public PaymentController(IOptions<StripeSettings> settings)
+    private readonly FirebaseOrderService _orderService;
+
+    public PaymentController(
+        IOptions<StripeSettings> settings,
+        FirebaseOrderService orderService)
     {
         _settings = settings.Value;
+        _orderService = orderService;
     }
 
     [HttpGet("/payment")]
@@ -56,9 +63,69 @@ public class PaymentController : Controller
         {
             return BadRequest(new { error = "Your cart is empty." });
         }
+        if (!Guid.TryParse(req.CheckoutId, out Guid checkoutGuid))
+        {
+            return BadRequest(new { error = "Invalid checkout ID." });
+        }
+        string uniqueKey = decodedToken.Uid + ":" + checkoutGuid.ToString("D");
 
+        byte[] hash = SHA256.HashData(
+            Encoding.UTF8.GetBytes(uniqueKey));
+
+        string orderId = new Guid(hash.Take(16).ToArray()).ToString();
+
+
+
+        var existingOrder = await _orderService.GetOrderAsync(orderId);
+
+        if (existingOrder != null)
+        {
+            if (existingOrder.UserId != decodedToken.Uid)
+            {
+                return Unauthorized();
+            }
+
+            if (existingOrder.PaymentStatus == "Paid")
+            {
+                return Conflict(new
+                {
+                    error = "This order has already been paid."
+                });
+            }
+            if (!string.IsNullOrEmpty(existingOrder.PaymentIntentId))
+            {
+                var paymentService = new PaymentIntentService();
+
+                var existingIntent = await paymentService.GetAsync(
+                    existingOrder.PaymentIntentId);
+
+                if (existingIntent.Status == "succeeded")
+                {
+                    return Conflict(new
+                    {
+                        error = "Payment already received. Order verification required."
+                    });
+                }
+
+                if (existingIntent.Status == "requires_payment_method"
+                    || existingIntent.Status == "requires_confirmation"
+                    || existingIntent.Status == "requires_action")
+                {
+                    return Ok(new
+                    {
+                        clientSecret = existingIntent.ClientSecret,
+                        amount = existingIntent.Amount,
+                        orderId = existingOrder.OrderId
+                    });
+                }
+
+                return Conflict(new
+                {
+                    error = "This payment cannot currently be resumed."
+                });
+            }
+        }
         // 3. Validate delivery information
-
         var delivery = req.DeliveryInformation;
 
         if (delivery == null ||
@@ -83,7 +150,7 @@ public class PaymentController : Controller
 
         Order order = new Order
         {
-            OrderId = Guid.NewGuid().ToString(),
+            OrderId = orderId,
             UserId = decodedToken.Uid,
             FullName = delivery.FullName.Trim(),
             Email = customer.Email ?? "",
@@ -170,6 +237,10 @@ public class PaymentController : Controller
 
         try
         {
+            var requestOptions = new RequestOptions
+            {
+                IdempotencyKey = "foodexpress-" + order.OrderId
+            };
             var intent = await new PaymentIntentService().CreateAsync(
                 new PaymentIntentCreateOptions
                 {
@@ -187,9 +258,10 @@ public class PaymentController : Controller
                         { "userId", decodedToken.Uid },
                         { "orderId", order.OrderId }
                     }
-                });
+                },requestOptions);
 
             order.PaymentIntentId = intent.Id;
+            await _orderService.SaveOrderAsync(order);
 
             return Ok(new
             {
@@ -205,5 +277,80 @@ public class PaymentController : Controller
                 error = "Unable to create payment."
             });
         }
+    }
+    [HttpPost("/verify-payment")]
+    public async Task<IActionResult> VerifyPayment(
+    [FromBody] VerifyPaymentRequest req)
+    {
+        string authorization =
+            Request.Headers["Authorization"].ToString();
+
+        if (!authorization.StartsWith("Bearer "))
+        {
+            return Unauthorized(new { error = "Please log in first." });
+        }
+
+        string token = authorization.Substring(7);
+
+        FirebaseToken decodedToken;
+
+        try
+        {
+            decodedToken = await FirebaseAuth.DefaultInstance
+                .VerifyIdTokenAsync(token);
+        }
+        catch (FirebaseAuthException)
+        {
+            return Unauthorized(new { error = "Invalid authentication." });
+        }
+
+        if (req == null || !Guid.TryParse(req.OrderId, out _))
+        {
+            return BadRequest(new { error = "Invalid order ID." });
+        }
+
+        var order = await _orderService.GetOrderAsync(req.OrderId);
+
+        if (order == null || order.UserId != decodedToken.Uid)
+        {
+            return NotFound(new { error = "Order not found." });
+        }
+
+        var service = new PaymentIntentService();
+
+        var intent = await service.GetAsync(order.PaymentIntentId);
+
+        if (intent.Status != "succeeded")
+        {
+            return BadRequest(new { error = "Payment not completed." });
+        }
+
+        if (intent.AmountReceived != (long)(order.TotalAmount * 100)
+            || intent.Currency != "cad")
+        {
+            return BadRequest(new { error = "Invalid payment amount." });
+        }
+
+        if (!intent.Metadata.TryGetValue("orderId", out var stripeOrderId)
+            || stripeOrderId != order.OrderId
+            || !intent.Metadata.TryGetValue("userId", out var stripeUserId)
+            || stripeUserId != decodedToken.Uid)
+        {
+            return BadRequest(new { error = "Invalid payment information." });
+        }
+
+        if (order.PaymentStatus != "Paid")
+        {
+            order.PaymentStatus = "Paid";
+            order.Status = "Confirmed";
+
+            await _orderService.SaveOrderAsync(order);
+        }
+
+        return Ok(new
+        {
+            success = true,
+            orderId = order.OrderId
+        });
     }
 }

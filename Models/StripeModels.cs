@@ -10,6 +10,8 @@ public class StripeSettings
 
 public class CreateCheckoutRequest
 {
+    [JsonPropertyName("checkoutId")]
+    public string CheckoutId { get; set; } = "";
     [JsonPropertyName("items")]
     public List<CartItem> Items { get; set; } = new();
 
