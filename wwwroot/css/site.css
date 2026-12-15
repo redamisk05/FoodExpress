@@ -540,3 +540,53 @@ body {
     margin-top: 15px;
     font-weight: bold;
 }
+
+/* My Orders */
+
+#orders-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+    margin-bottom: 30px;
+}
+
+.order-card {
+    background-color: white;
+    border: 1px solid #F7E7CE;
+    border-left: 4px solid #800020;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.order-card h5 {
+    color: #800020;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.order-card p {
+    margin-bottom: 10px;
+}
+
+.order-card p:last-child {
+    color: #800020;
+    font-size: 20px;
+    font-weight: bold;
+}
+.order-details-btn {
+    display: block;
+    background-color: #800020;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-top: 15px;
+}
+
+.order-details-btn:hover {
+    background-color: #600018;
+    color: white;
+}

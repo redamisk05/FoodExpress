@@ -22,7 +22,7 @@ public class CreateCheckoutRequest
 public class CartItem
 {
     [JsonPropertyName("id")]
-    public int Id { get; set; }
+    public string Id { get; set; } = "";
 
     [JsonPropertyName("quantity")]
     public int Quantity { get; set; }

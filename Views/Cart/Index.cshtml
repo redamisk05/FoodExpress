@@ -50,14 +50,14 @@
                         <p>Price: $${meal.price.toFixed(2)}</p>
 
                         <div class="cart-quantity">
-                            <button onclick="changeCartQuantity(${meal.id}, -1)">-</button>
+                            <button onclick="changeCartQuantity('${meal.id}', -1)">-</button>
                             <span>${meal.quantity}</span>
-                            <button onclick="changeCartQuantity(${meal.id}, 1)">+</button>
+                            <button onclick="changeCartQuantity('${meal.id}', 1)">+</button>
                         </div>
                     </div>
 
                     <button class="remove-btn"
-                            onclick="removeFromCart(${meal.id})">
+                            onclick="removeFromCart('${meal.id}')">
                         Remove
                     </button>
 
@@ -72,7 +72,7 @@
     function changeCartQuantity(id, number) {
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-        let meal = cart.find(item => item.id === id);
+        let meal = cart.find(item => String(item.id) === id);
 
         if (meal) {
             meal.quantity += number;
@@ -90,7 +90,7 @@
     function removeFromCart(id) {
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-        cart = cart.filter(item => item.id !== id);
+        cart = cart.filter(item => String(item.id) !== id);
 
         localStorage.setItem("cart", JSON.stringify(cart));
 

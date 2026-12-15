@@ -1,3 +1,4 @@
+
 import { auth } from "./firebase.js";
 
 import {
@@ -27,7 +28,7 @@ function displayCheckout() {
 
     total = 0;
 
-    cart.forEach(function(meal) {
+    cart.forEach(function (meal) {
 
         let mealTotal = meal.price * meal.quantity;
 
@@ -52,7 +53,7 @@ function displayCheckout() {
 }
 
 // Check if customer is logged in
-onAuthStateChanged(auth, function(user) {
+onAuthStateChanged(auth, function (user) {
 
     if (user) {
 
@@ -79,7 +80,7 @@ onAuthStateChanged(auth, function(user) {
 });
 
 // Proceed to Stripe payment
-form.addEventListener("submit", function(event) {
+form.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
@@ -102,10 +103,41 @@ form.addEventListener("submit", function(event) {
         postalCode: document.getElementById("postal-code").value.trim()
     };
 
-    sessionStorage.setItem(
-        "deliveryInformation",
-        JSON.stringify(deliveryInformation)
-    );
+    if (!sessionStorage.getItem("checkoutId")) {
+
+        sessionStorage.setItem("checkoutId", crypto.randomUUID());
+
+        sessionStorage.setItem(
+            "deliveryInformation",
+            JSON.stringify(deliveryInformation)
+        );
+
+        sessionStorage.setItem(
+            "checkoutCart",
+            JSON.stringify(cart)
+        );
+
+        sessionStorage.setItem(
+            "checkoutUser",
+            auth.currentUser.uid
+        );
+
+    } else {
+
+        if (sessionStorage.getItem("checkoutUser") !== auth.currentUser.uid) {
+            message.textContent = "Invalid checkout session.";
+            return;
+        }
+
+        if (sessionStorage.getItem("checkoutCart") !== JSON.stringify(cart) ||
+            sessionStorage.getItem("deliveryInformation") !== JSON.stringify(deliveryInformation)) {
+
+            alert("You have an unfinished checkout. Please review your previous order.");
+
+            window.location.href = "/payment";
+            return;
+        }
+    }
 
     window.location.href = "/payment";
 });

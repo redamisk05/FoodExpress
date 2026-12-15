@@ -7,6 +7,7 @@ using System.Text.Json;
 using FoodExpress.Services;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace FoodExpress.Controllers;
 
@@ -23,6 +24,27 @@ public class PaymentController : Controller
         _settings = settings.Value;
         _orderService = orderService;
     }
+    private async Task<FirebaseToken?> GetCustomerAsync()
+    {
+        string authorization = Request.Headers["Authorization"].ToString();
+
+        if (!authorization.StartsWith("Bearer "))
+        {
+            return null;
+        }
+
+        string token = authorization.Substring(7);
+
+        try
+        {
+            return await FirebaseAuth.DefaultInstance
+                .VerifyIdTokenAsync(token);
+        }
+        catch (FirebaseAuthException)
+        {
+            return null;
+        }
+    }
 
     [HttpGet("/payment")]
     public IActionResult Index()
@@ -36,32 +58,18 @@ public class PaymentController : Controller
     {
         // 1. Verify customer authentication
 
-        string authorization = Request.Headers["Authorization"].ToString();
+        var decodedToken = await GetCustomerAsync();
 
-        if (!authorization.StartsWith("Bearer "))
+        if (decodedToken == null)
         {
             return Unauthorized(new { error = "Please log in first." });
         }
 
-        string token = authorization.Substring(7);
-
-        FirebaseToken decodedToken;
-
-        try
-        {
-            decodedToken = await FirebaseAuth.DefaultInstance
-                .VerifyIdTokenAsync(token);
-        }
-        catch (FirebaseAuthException)
-        {
-            return Unauthorized(new { error = "Invalid authentication." });
-        }
-
         // 2. Validate shopping cart
 
-        if (req == null || req.Items == null || req.Items.Count == 0)
+        if (req == null)
         {
-            return BadRequest(new { error = "Your cart is empty." });
+            return BadRequest(new { error = "Invalid request." });
         }
         if (!Guid.TryParse(req.CheckoutId, out Guid checkoutGuid))
         {
@@ -87,9 +95,11 @@ public class PaymentController : Controller
 
             if (existingOrder.PaymentStatus == "Paid")
             {
-                return Conflict(new
+                return Ok(new
                 {
-                    error = "This order has already been paid."
+                    paymentReceived = true,
+                    amount = (long)(existingOrder.TotalAmount * 100),
+                    orderId = existingOrder.OrderId
                 });
             }
             if (!string.IsNullOrEmpty(existingOrder.PaymentIntentId))
@@ -101,12 +111,13 @@ public class PaymentController : Controller
 
                 if (existingIntent.Status == "succeeded")
                 {
-                    return Conflict(new
+                    return Ok(new
                     {
-                        error = "Payment already received. Order verification required."
+                        paymentReceived = true,
+                        amount = (long)(existingOrder.TotalAmount * 100),
+                        orderId = existingOrder.OrderId
                     });
                 }
-
                 if (existingIntent.Status == "requires_payment_method"
                     || existingIntent.Status == "requires_confirmation"
                     || existingIntent.Status == "requires_action")
@@ -124,6 +135,10 @@ public class PaymentController : Controller
                     error = "This payment cannot currently be resumed."
                 });
             }
+        }
+        if (req.Items == null || req.Items.Count == 0)
+        {
+            return BadRequest(new { error = "Your cart is empty." });
         }
         // 3. Validate delivery information
         var delivery = req.DeliveryInformation;
@@ -172,9 +187,10 @@ public class PaymentController : Controller
         foreach (var item in req.Items)
         {
             if (item == null ||
-                item.Id <= 0 ||
-                item.Quantity <= 0 ||
-                item.Quantity > 100)
+    string.IsNullOrWhiteSpace(item.Id) ||
+    !Regex.IsMatch(item.Id, @"\A[a-zA-Z0-9_-]+\z") ||
+    item.Quantity <= 0 ||
+    item.Quantity > 100)
             {
                 return BadRequest(new
                 {
@@ -258,10 +274,19 @@ public class PaymentController : Controller
                         { "userId", decodedToken.Uid },
                         { "orderId", order.OrderId }
                     }
-                },requestOptions);
+                }, requestOptions);
 
             order.PaymentIntentId = intent.Id;
-            await _orderService.SaveOrderAsync(order);
+
+            bool created = await _orderService.CreateOrderAsync(order);
+
+            if (!created)
+            {
+                return Conflict(new
+                {
+                    error = "Order already exists. Please refresh the page."
+                });
+            }
 
             return Ok(new
             {
@@ -282,26 +307,11 @@ public class PaymentController : Controller
     public async Task<IActionResult> VerifyPayment(
     [FromBody] VerifyPaymentRequest req)
     {
-        string authorization =
-            Request.Headers["Authorization"].ToString();
+        var decodedToken = await GetCustomerAsync();
 
-        if (!authorization.StartsWith("Bearer "))
+        if (decodedToken == null)
         {
             return Unauthorized(new { error = "Please log in first." });
-        }
-
-        string token = authorization.Substring(7);
-
-        FirebaseToken decodedToken;
-
-        try
-        {
-            decodedToken = await FirebaseAuth.DefaultInstance
-                .VerifyIdTokenAsync(token);
-        }
-        catch (FirebaseAuthException)
-        {
-            return Unauthorized(new { error = "Invalid authentication." });
         }
 
         if (req == null || !Guid.TryParse(req.OrderId, out _))
@@ -341,10 +351,7 @@ public class PaymentController : Controller
 
         if (order.PaymentStatus != "Paid")
         {
-            order.PaymentStatus = "Paid";
-            order.Status = "Confirmed";
-
-            await _orderService.SaveOrderAsync(order);
+            await _orderService.ConfirmOrderAsync(order.OrderId);
         }
 
         return Ok(new

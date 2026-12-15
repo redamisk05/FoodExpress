@@ -2,7 +2,7 @@ namespace FoodExpress.Models;
 
 public class OrderItem
 {
-    public int MealId { get; set; }
+    public string MealId { get; set; } = "";
 
     public string MealName { get; set; } = "";
 

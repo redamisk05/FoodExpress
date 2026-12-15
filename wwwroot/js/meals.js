@@ -1,9 +1,7 @@
-import { database, ref, onValue } from "./firebase.js";
+import { getMeals } from "./mealService.js";
 
-const mealsRef = ref(database, "meals");
-
-onValue(mealsRef, (snapshot) => {
-    const meals = snapshot.val();
+async function loadMeals() {
+    const meals = await getMeals();
     const menuList = document.getElementById("firebase-meals");
 
     if (!menuList) return;
@@ -43,9 +41,9 @@ onValue(mealsRef, (snapshot) => {
 
         button.addEventListener("click", () => {
             const cart = JSON.parse(localStorage.getItem("cart")) || [];
-            const mealId = Number(id);
+            const mealId = id;
 
-            const existingMeal = cart.find(item => Number(item.id) === mealId);
+const existingMeal = cart.find(item => String(item.id) === mealId);
 
             if (existingMeal) {
                 existingMeal.quantity += 1;
@@ -66,6 +64,6 @@ onValue(mealsRef, (snapshot) => {
         card.append(link, name, description, price, button);
         menuList.appendChild(card);
     });
-}, (error) => {
-    console.error("Unable to load meals:", error);
-});
+}
+
+loadMeals();
