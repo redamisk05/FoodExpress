@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container mt-5 order-details-page">
+
+    <h1>Order Details</h1>
+
+    <div id="order-information"></div>
+
+    <h3>Ordered Items</h3>
+
+    <div id="order-items"></div>
+
+    <h3>Delivery Information</h3>
+
+    <div id="delivery-information"></div>
+
+    <p id="order-message"></p>
+
+    <a asp-controller="Orders" asp-action="Index"
+       class="btn btn-secondary">
+        Back to My Orders
+    </a>
+
+</div>
+@section Scripts {
+    <script type="module" src="~/js/orderDetails.js"></script>
+}

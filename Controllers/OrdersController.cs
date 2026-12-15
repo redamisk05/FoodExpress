@@ -19,9 +19,9 @@ public class OrdersController : Controller
     }
 
     public IActionResult Details(string id)
-{
-    return View();
-}
+    {
+        return View();
+    }
 
     [HttpGet("/my-orders")]
     public async Task<IActionResult> GetOrders()
@@ -50,5 +50,43 @@ public class OrdersController : Controller
         var orders = await _orderService.GetOrdersAsync(customer.Uid);
 
         return Ok(orders);
+    }
+    [HttpGet("/order-details/{id}")]
+    public async Task<IActionResult> GetOrderDetails(string id)
+    {
+        string authorization = Request.Headers["Authorization"].ToString();
+
+        if (!authorization.StartsWith("Bearer "))
+        {
+            return Unauthorized();
+        }
+
+        string token = authorization.Substring(7);
+
+        FirebaseToken customer;
+
+        try
+        {
+            customer = await FirebaseAuth.DefaultInstance
+                .VerifyIdTokenAsync(token);
+        }
+        catch (FirebaseAuthException)
+        {
+            return Unauthorized();
+        }
+
+        if (!Guid.TryParse(id, out _))
+        {
+            return BadRequest();
+        }
+
+        var order = await _orderService.GetOrderAsync(id);
+
+        if (order == null || order.UserId != customer.Uid)
+        {
+            return NotFound();
+        }
+
+        return Ok(order);
     }
 }

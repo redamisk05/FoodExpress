@@ -360,4 +360,89 @@ public class PaymentController : Controller
             orderId = order.OrderId
         });
     }
+    [HttpGet("/resume-payment/{id}")]
+public async Task<IActionResult> ResumePayment(string id)
+{
+    var customer = await GetCustomerAsync();
+
+    if (customer == null)
+    {
+        return Unauthorized();
+    }
+
+    if (!Guid.TryParse(id, out _))
+    {
+        return BadRequest();
+    }
+
+    var order = await _orderService.GetOrderAsync(id);
+
+    if (order == null || order.UserId != customer.Uid)
+    {
+        return NotFound();
+    }
+
+    if (order.PaymentStatus == "Paid")
+    {
+        return Ok(new
+        {
+            paymentReceived = true,
+            orderId = order.OrderId,
+            amount = (long)(order.TotalAmount * 100)
+        });
+    }
+
+    if (string.IsNullOrEmpty(order.PaymentIntentId))
+    {
+        return BadRequest(new
+        {
+            error = "No payment found for this order."
+        });
+    }
+
+    var service = new PaymentIntentService();
+
+    var intent = await service.GetAsync(order.PaymentIntentId);
+
+    if (intent.Amount != (long)(order.TotalAmount * 100) ||
+        intent.Currency != "cad")
+    {
+        return BadRequest(new { error = "Invalid payment amount." });
+    }
+
+    if (!intent.Metadata.TryGetValue("orderId", out var stripeOrderId) ||
+        stripeOrderId != order.OrderId ||
+        !intent.Metadata.TryGetValue("userId", out var stripeUserId) ||
+        stripeUserId != customer.Uid)
+    {
+        return BadRequest(new { error = "Invalid payment information." });
+    }
+
+    if (intent.Status == "succeeded")
+    {
+        return Ok(new
+        {
+            paymentReceived = true,
+            orderId = order.OrderId,
+            amount = intent.Amount
+        });
+    }
+
+    if (intent.Status == "requires_payment_method" ||
+        intent.Status == "requires_confirmation" ||
+        intent.Status == "requires_action")
+    {
+        return Ok(new
+        {
+            clientSecret = intent.ClientSecret,
+            amount = intent.Amount,
+            orderId = order.OrderId
+        });
+    }
+
+    return BadRequest(new
+    {
+        error = "This payment cannot be resumed."
+    });
+}
 }

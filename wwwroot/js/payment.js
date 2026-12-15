@@ -12,6 +12,15 @@ let elements;
 let orderId;
 let currentUser;
 
+const resumeOrderId = new URLSearchParams(window.location.search)
+    .get("orderId");
+    if (resumeOrderId) {
+    let backLink = document.getElementById("back-link");
+
+    backLink.href = "/Orders";
+    backLink.textContent = "Back to My Orders";
+}
+
 button.disabled = true;
 
 // Clear checkout session
@@ -54,7 +63,9 @@ async function verifyPayment(orderId) {
         message.textContent = "Payment successful! Order confirmed.";
         message.style.color = "green";
 
-        clearCheckout();
+        if (!resumeOrderId) {
+    clearCheckout();
+}
 
     } else {
 
@@ -75,12 +86,12 @@ onAuthStateChanged(auth, async function (user) {
         return;
     }
 
-    if (!sessionStorage.getItem("checkoutId")) {
-        window.location.href = "/Checkout";
-        return;
-    }
+    if (!resumeOrderId && !sessionStorage.getItem("checkoutId")) {
+    window.location.href = "/Checkout";
+    return;
+}
 
-    if (sessionStorage.getItem("checkoutUser") !== user.uid) {
+    if (!resumeOrderId && sessionStorage.getItem("checkoutUser") !== user.uid) {
 
         message.textContent = "Invalid checkout session.";
         message.style.color = "red";
@@ -89,9 +100,21 @@ onAuthStateChanged(auth, async function (user) {
 
     try {
 
-        let cart = JSON.parse(
-            sessionStorage.getItem("checkoutCart")
-        ) || [];
+    let token = await user.getIdToken();
+
+    let response;
+
+    if (resumeOrderId) {
+
+        response = await fetch("/resume-payment/" + resumeOrderId, {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+    } else {
+
+        let cart = JSON.parse(sessionStorage.getItem("checkoutCart")) || [];
 
         let deliveryInformation = JSON.parse(
             sessionStorage.getItem("deliveryInformation")
@@ -100,38 +123,33 @@ onAuthStateChanged(auth, async function (user) {
         let checkoutId = sessionStorage.getItem("checkoutId");
 
         if (!deliveryInformation || cart.length === 0) {
-
             message.textContent = "Incomplete checkout session.";
             message.style.color = "red";
             return;
         }
 
-        let token = await user.getIdToken();
-
         let items = cart.map(function (meal) {
-
             return {
                 id: String(meal.id),
                 quantity: meal.quantity
             };
         });
 
-        let response = await fetch("/create-checkout", {
+        response = await fetch("/create-checkout", {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": "Bearer " + token
             },
-
             body: JSON.stringify({
                 checkoutId: checkoutId,
                 items: items,
                 deliveryInformation: deliveryInformation
             })
         });
+    }
 
-        let data = await response.json();
+    let data = await response.json();
 
         if (!response.ok) {
 
@@ -192,7 +210,7 @@ form.addEventListener("submit", async function (event) {
         return;
     }
 
-    if (sessionStorage.getItem("checkoutUser") !== currentUser.uid) {
+    if (!resumeOrderId && sessionStorage.getItem("checkoutUser") !== currentUser.uid) {
         return;
     }
 
@@ -207,7 +225,7 @@ form.addEventListener("submit", async function (event) {
             redirect: "if_required",
 
             confirmParams: {
-                return_url: window.location.origin + "/payment"
+                return_url: window.location.href
             }
         });
 

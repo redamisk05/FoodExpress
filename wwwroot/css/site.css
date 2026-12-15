@@ -590,3 +590,48 @@ body {
     background-color: #600018;
     color: white;
 }
+/* Order Details */
+
+.order-details-page {
+    max-width: 800px;
+    margin-bottom: 40px;
+}
+
+.order-details-page h1 {
+    color: #800020;
+    margin-bottom: 25px;
+}
+
+.order-details-page h3 {
+    color: #800020;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-size: 22px;
+}
+
+#order-information,
+#order-items,
+#delivery-information {
+    background-color: white;
+    border: 1px solid #F7E7CE;
+    border-left: 4px solid #800020;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+#order-items p {
+    margin-bottom: 5px;
+}
+
+.order-details-page .btn-secondary {
+    background-color: #800020;
+    border: none;
+    padding: 10px 20px;
+}
+
+.order-details-page .btn-secondary:hover {
+    background-color: #600018;
+}

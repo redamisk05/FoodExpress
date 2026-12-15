@@ -52,6 +52,19 @@ function displayOrders(orders) {
         card.appendChild(total);
         card.appendChild(details);
 
+        if (order.paymentStatus === "Pending") {
+
+    let payButton = document.createElement("a");
+
+    payButton.textContent = "Pay Now";
+
+    payButton.href = "/payment?orderId=" + order.orderId;
+
+    payButton.className = "order-details-btn";
+
+    card.appendChild(payButton);
+}
+
         ordersList.appendChild(card);
     });
 }
