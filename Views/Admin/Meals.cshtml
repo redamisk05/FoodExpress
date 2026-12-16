@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Manage Meals";
+}
+
+<div class="container mt-5" id="admin-meals" style="display: none;">
+
+    <h1>Manage Meals</h1>
+
+    <p>Add, edit and delete meals.</p>
+
+    <a asp-controller="Admin" asp-action="Index"
+       class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+<div class="mt-4">
+
+    <a href="/Admin/CreateMeal" class="btn btn-success mb-3">
+        Add Meal
+    </a>
+
+    <table class="table table-bordered table-hover">
+
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="meals-table">
+        </tbody>
+
+    </table>
+
+</div>
+</div>
+<p id="admin-message">Checking access...</p>
+
+@section Scripts {
+    <script type="module" src="~/js/adminMeals.js"></script>
+}

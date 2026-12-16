@@ -15,7 +15,7 @@ import {
     update,
     remove
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
-
+import { getStorage } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
 const firebaseConfig = {
   apiKey: "AIzaSyClqpCuV2fZF-0NGdDOKYcU6eiVKRuD8xI",
   authDomain: "foodexpress-4abcd.firebaseapp.com",
@@ -27,8 +27,11 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 
 const database = getDatabase(app);
 
-export { database, ref, onValue, auth , set, push, update, remove };
+const storage = getStorage(app);
+
+export { database, ref, onValue, auth, set, push, update, remove, storage };

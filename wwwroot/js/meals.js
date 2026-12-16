@@ -22,7 +22,11 @@ async function loadMeals() {
         link.href = "/Meals/Details/" + encodeURIComponent(id);
 
         const image = document.createElement("img");
-        image.src = "/images/" + encodeURIComponent(meal.image);
+        if (meal.image.startsWith("https://")) {
+    image.src = meal.image;
+} else {
+    image.src = "/images/" + encodeURIComponent(meal.image);
+}
         image.alt = meal.name;
         link.appendChild(image);
 

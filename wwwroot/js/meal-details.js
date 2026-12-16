@@ -17,8 +17,12 @@ async function loadMeal() {
 
         currentMeal = meal;
 
-        document.getElementById("meal-image").src =
-            "/images/" + encodeURIComponent(meal.image);
+       if (meal.image.startsWith("https://")) {
+    document.getElementById("meal-image").src = meal.image;
+} else {
+    document.getElementById("meal-image").src =
+        "/images/" + encodeURIComponent(meal.image);
+}
 
         document.getElementById("meal-image").alt = meal.name;
 

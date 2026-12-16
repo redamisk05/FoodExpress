@@ -15,6 +15,14 @@ public IActionResult Index()
 {
     return View();
 }
+public IActionResult Meals()
+{
+    return View();
+}
+public IActionResult CreateMeal()
+{
+    return View("MealForm");
+}
     [HttpGet("/admin-check")]
 public async Task<IActionResult> CheckAdmin()
 {
