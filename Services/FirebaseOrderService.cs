@@ -134,4 +134,35 @@ public class FirebaseOrderService
 
     return result;
 }
+public async Task<List<Order>> GetAllOrdersAsync()
+{
+    string token = await _credential.UnderlyingCredential
+        .GetAccessTokenForRequestAsync();
+
+    string url = _databaseUrl + "/orders.json";
+
+    var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+    request.Headers.Authorization =
+        new AuthenticationHeaderValue("Bearer", token);
+
+    var response = await _client.SendAsync(request);
+
+    response.EnsureSuccessStatusCode();
+
+    var orders = await response.Content
+        .ReadFromJsonAsync<Dictionary<string, Order>>();
+
+    List<Order> result = new List<Order>();
+
+    if (orders != null)
+    {
+        foreach (var order in orders.Values)
+        {
+            result.Add(order);
+        }
+    }
+
+    return result;
+}
 }

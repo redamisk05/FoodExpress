@@ -675,3 +675,32 @@ body {
     margin-top: 15px;
     text-align: center;
 }
+/* Admin Dashboard */
+
+#admin-dashboard h1,
+#admin-dashboard h3 {
+    color: #800020;
+}
+
+#admin-dashboard .card {
+    background-color: #F7E7CE;
+    border: none;
+    border-radius: 10px;
+    padding: 25px !important;
+}
+
+#admin-dashboard .card h2 {
+    color: #800020;
+    font-weight: bold;
+}
+
+#admin-dashboard .btn {
+    background-color: #800020;
+    color: white;
+    border: none;
+    padding: 12px;
+}
+
+#admin-dashboard .btn:hover {
+    background-color: #600018;
+}

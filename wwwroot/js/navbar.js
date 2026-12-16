@@ -11,9 +11,11 @@ const userLink = document.getElementById("user-link");
 const userName = document.getElementById("user-name");
 const logoutLink = document.getElementById("logout-link");
 const logoutButton = document.getElementById("logout-button");
+const adminLink = document.getElementById("admin-link");
 
-onAuthStateChanged(auth, function (user) {
+onAuthStateChanged(auth, async function (user) {
     if (user) {
+
         // Customer is logged in
         loginLink.style.display = "none";
         registerLink.style.display = "none";
@@ -22,6 +24,15 @@ onAuthStateChanged(auth, function (user) {
         logoutLink.style.display = "block";
 
         userName.textContent = "Hi, " + (user.displayName || user.email);
+        adminLink.style.display = "none";
+
+let tokenResult = await user.getIdTokenResult();
+console.log(user.email);
+console.log(tokenResult.claims.admin);
+
+if (tokenResult.claims.admin === true) {
+    adminLink.style.display = "block";
+}
     } else {
         // Customer is not logged in
         loginLink.style.display = "block";
@@ -29,6 +40,7 @@ onAuthStateChanged(auth, function (user) {
 
         userLink.style.display = "none";
         logoutLink.style.display = "none";
+        adminLink.style.display = "none";
     }
 });
 

@@ -4,6 +4,7 @@ using Google.Apis.Auth.OAuth2;
 using FoodExpress.Models;
 using FoodExpress.Services;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -32,6 +33,7 @@ FirebaseApp.Create(new AppOptions()
 
     ProjectId = "foodexpress-4abcd"
 });
+
 
 // Configure Firebase database credentials
 builder.Services.AddSingleton<GoogleCredential>(
