@@ -1,5 +1,6 @@
 
 import { auth } from "./firebase.js";
+import { getProfile } from "./profileService.js";
 
 import {
     onAuthStateChanged
@@ -53,7 +54,7 @@ function displayCheckout() {
 }
 
 // Check if customer is logged in
-onAuthStateChanged(auth, function (user) {
+onAuthStateChanged(auth, async function (user) {
 
     if (user) {
 
@@ -64,7 +65,21 @@ onAuthStateChanged(auth, function (user) {
             user.email || "";
 
         document.getElementById("email").readOnly = true;
+try {
+    let snapshot = await getProfile(user.uid);
 
+    if (snapshot.exists()) {
+        let profile = snapshot.val();
+
+        document.getElementById("full-name").value = profile.fullName || user.displayName || "";
+        document.getElementById("phone").value = profile.phone || "";
+        document.getElementById("address").value = profile.address || "";
+        document.getElementById("city").value = profile.city || "";
+        document.getElementById("postal-code").value = profile.postalCode || "";
+    }
+} catch (error) {
+    console.error("Unable to load profile:", error);
+}
         message.textContent = "";
 
         paymentButton.disabled = cart.length === 0;

@@ -635,3 +635,43 @@ body {
 .order-details-page .btn-secondary:hover {
     background-color: #600018;
 }
+/* Customer Profile */
+
+.profile-container {
+    max-width: 700px;
+    background-color: #F7E7CE;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 40px;
+}
+
+.profile-container h1 {
+    color: #800020;
+    font-weight: bold;
+}
+
+.profile-container label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.profile-container .form-control {
+    border-radius: 6px;
+    padding: 10px;
+}
+
+.profile-container .btn-primary {
+    background-color: #800020;
+    border-color: #800020;
+    width: 100%;
+    padding: 12px;
+}
+
+.profile-container .btn-primary:hover {
+    background-color: #600018;
+}
+
+#profile-message {
+    margin-top: 15px;
+    text-align: center;
+}
