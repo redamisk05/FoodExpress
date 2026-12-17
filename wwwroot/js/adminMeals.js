@@ -2,6 +2,7 @@ import { auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { getMeals } from "./mealService.js";
 
+
 const adminMeals = document.getElementById("admin-meals");
 const message = document.getElementById("admin-message");
 

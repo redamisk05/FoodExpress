@@ -110,5 +110,47 @@
 
         window.location.href = "/Checkout";
     }
-    displayCart();
+    displ</script>
+
+<script type="module">
+
+    import { getMeals } from "/js/mealService.js";
+
+    async function syncCart() {
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        try {
+
+            let meals = await getMeals();
+
+            let updatedCart = [];
+
+            for (let item of cart) {
+
+                if (meals != null && meals[item.id]) {
+
+                    let meal = meals[item.id];
+
+                    item.name = meal.name;
+                    item.price = meal.price;
+                    item.image = meal.image;
+
+                    updatedCart.push(item);
+                }
+            }
+
+            localStorage.setItem("cart", JSON.stringify(updatedCart));
+
+        } catch (error) {
+            console.error(error);
+            alert("Unable to update your cart.");
+        }
+
+        displayCart();
+    }
+
+    syncCart();
+
+
 </script>

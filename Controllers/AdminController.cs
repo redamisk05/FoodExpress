@@ -23,6 +23,14 @@ public IActionResult CreateMeal()
 {
     return View("MealForm");
 }
+public IActionResult EditMeal(string id)
+{
+    return View("MealForm");
+}
+public IActionResult DeleteMeal(string id)
+{
+    return View();
+}
     [HttpGet("/admin-check")]
 public async Task<IActionResult> CheckAdmin()
 {

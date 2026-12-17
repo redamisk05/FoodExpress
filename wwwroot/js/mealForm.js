@@ -2,10 +2,16 @@ import { auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { uploadImage } from "./imageService.js";
 import { database, ref, push } from "./firebase.js";
+import { getMeal, updateMeal } from "./mealService.js";
 
 const adminForm = document.getElementById("admin-meal-form");
 const message = document.getElementById("admin-message");
+let mealId = null;
+let currentImage = "";
 
+if (window.location.pathname.startsWith("/Admin/EditMeal/")) {
+    mealId = window.location.pathname.split("/")[3];
+}
 onAuthStateChanged(auth, async function (user) {
 
     if (!user) {
@@ -23,6 +29,11 @@ onAuthStateChanged(auth, async function (user) {
         });
 
         if (response.ok) {
+
+            if (mealId != null) {
+                await loadMeal();
+            }
+
             adminForm.style.display = "block";
             message.textContent = "";
         } else {
@@ -35,6 +46,31 @@ onAuthStateChanged(auth, async function (user) {
 });
 const imageInput = document.getElementById("meal-image");
 const imagePreview = document.getElementById("image-preview");
+async function loadMeal() {
+
+    let meal = await getMeal(mealId);
+
+    if (meal == null) {
+        window.location.href = "/Admin/Meals";
+        return;
+    }
+    document.getElementById("form-title").textContent = "Edit Meal";
+    document.getElementById("meal-name").value = meal.name;
+    document.getElementById("meal-description").value = meal.description;
+    document.getElementById("meal-price").value = meal.price;
+    document.getElementById("meal-category").value = meal.category;
+
+    currentImage = meal.image;
+
+    if (currentImage.startsWith("https://")) {
+        imagePreview.src = currentImage;
+    } else {
+        imagePreview.src = "/images/" + currentImage;
+    }
+
+    imagePreview.style.display = "block";
+    imageInput.required = false;
+}
 
 imageInput.addEventListener("change", function () {
 
@@ -76,14 +112,18 @@ adminForm.addEventListener("submit", async function (event) {
 
     let file = imageInput.files[0];
 
-    if (!file) {
+    if (!file && mealId == null) {
         alert("Please select an image.");
         return;
     }
 
     try {
 
-        let imageUrl = await uploadImage(file);
+        let imageUrl = currentImage;
+
+        if (file) {
+            imageUrl = await uploadImage(file);
+        }
 
         let meal = {
             name: document.getElementById("meal-name").value.trim(),
@@ -93,9 +133,13 @@ adminForm.addEventListener("submit", async function (event) {
             image: imageUrl
         };
 
-        await push(ref(database, "meals"), meal);
-
-        alert("Meal added successfully!");
+        if (mealId == null) {
+            await push(ref(database, "meals"), meal);
+            alert("Meal added successfully!");
+        } else {
+            await updateMeal(mealId, meal);
+            alert("Meal updated successfully!");
+        }
 
         window.location.href = "/Admin/Meals";
 
