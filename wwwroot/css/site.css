@@ -18,7 +18,7 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  margin-bottom: 0;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -703,4 +703,163 @@ body {
 
 #admin-dashboard .btn:hover {
     background-color: #600018;
+}
+/* Homepage */
+
+.home-page {
+    background-color: #F7E7CE;
+    padding: 50px;
+    border-radius: 12px;
+    margin-bottom: 40px;
+    text-align: left;
+}
+
+.home-page h1 {
+    color: #800020;
+    font-size: 42px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.home-page p {
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.home-image {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.home-page .order-btn {
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+/* Popular Meals */
+
+.popular-meals {
+    text-align: center;
+    margin: 50px 0;
+}
+
+.popular-meals h2 {
+    color: #800020;
+    margin-bottom: 15px;
+}
+
+.popular-meals .meal-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.popular-meals .meal-card {
+    width: 280px;
+    background-color: #F7E7CE;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.popular-meals .meal-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* Services */
+
+.home-services {
+    text-align: center;
+    margin: 50px 0;
+}
+
+.home-services h2 {
+    color: #800020;
+    margin-bottom: 30px;
+}
+
+.service-card {
+    background-color: #F7E7CE;
+    padding: 30px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    height: 90%;
+}
+
+.service-card h3 {
+    color: #800020;
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+/* Bottom section */
+
+.home-bottom {
+    background-color: #800020;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 12px;
+    margin-bottom: 40px;
+}
+
+.home-bottom .order-btn {
+    display: inline-block;
+    background-color: #F7E7CE;
+    color: #800020;
+    margin-top: 10px;
+}
+/* Navbar */
+
+.navbar {
+    padding: 12px 25px;
+}
+
+.navbar-brand {
+    font-size: 24px;
+    font-weight: bold;
+    margin-right: 35px;
+}
+
+.navbar .nav-link {
+    font-size: 16px;
+    margin: 0 8px;
+}
+
+.navbar .nav-link:hover {
+    color: #F7E7CE;
+}
+/* Footer */
+
+.food-footer {
+    background-color: #800020;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+    margin-top: 40px;
+}
+
+.food-footer h4 {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.footer-links a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+}
+
+.footer-links a:hover {
+    color: #F7E7CE;
+}
+
+.food-footer p {
+    margin-bottom: 10px;
 }

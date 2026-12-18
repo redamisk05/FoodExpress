@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<p id="admin-message">Checking access...</p>
+
+<div class="container mt-5" id="admin-orders" style="display: none;">
+
+    <h1>Manage Orders</h1>
+
+    <p>View and manage customer orders.</p>
+
+    <a asp-controller="Admin" asp-action="Index"
+       class="btn btn-secondary mb-4">
+        Back to Dashboard
+    </a>
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="orders-table">
+        </tbody>
+
+    </table>
+
+</div>
+
+@section Scripts {
+    <script type="module" src="~/js/adminOrders.js"></script>
+}

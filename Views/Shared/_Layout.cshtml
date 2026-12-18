@@ -23,19 +23,27 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     
                     <ul class="navbar-nav flex-grow-1">
+
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Meals" asp-action="Index">Menu</a>
                         </li>
+
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Cart" asp-action="Index">Cart 🛒</a>
+                            <a class="nav-link" asp-controller="Cart" asp-action="Index">Cart</a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Orders" asp-action="Index">Orders</a>
                         </li>
-                    
+
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+
                         <li class="nav-item" id="login-link">
                             <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
                         </li>
@@ -47,10 +55,9 @@
                         <li class="nav-item" id="user-link" style="display: none;">
                             <a class="nav-link" id="user-name" asp-controller="Profile" asp-action="Index"></a>
                         </li>
+
                         <li class="nav-item" id="admin-link" style="display: none;">
-                            <a class="nav-link" asp-controller="Admin" asp-action="Index">
-                                Admin
-                            </a>
+                            <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a>
                         </li>
 
                         <li class="nav-item" id="logout-link" style="display: none;">
@@ -71,11 +78,25 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - FoodExpress - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="food-footer">
+    <div class="container">
+
+        <h4>FoodExpress</h4>
+
+        <p>Delicious meals delivered to your door.</p>
+
+        <div class="footer-links">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Meals" asp-action="Index">Menu</a>
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
+
+        <hr />
+
+        <p>&copy; 2026 FoodExpress. All rights reserved.</p>
+
+    </div>
+</footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

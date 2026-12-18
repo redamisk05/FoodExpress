@@ -3,33 +3,69 @@
 }
 
 <div class="home-page">
-    <h1>Delicious Meals Delivered to You</h1>
+    <div class="row align-items-center">
 
-    <p>
-        Order your favorite meals from our restaurant
-        quickly and easily.
-    </p>
+        <div class="col-md-6">
+            <h1>Delicious Meals Delivered to You</h1>
 
-    <a href="/Meals" class="order-btn">Order Now</a>
+            <p>
+                Enjoy your favorite meals from our restaurant,
+                prepared with care and delivered to your door.
+            </p>
+
+            <a href="/Meals" class="order-btn">Order Now</a>
+        </div>
+
+        <div class="col-md-6">
+            <img src="/images/burger.png"
+                 class="home-image"
+                 alt="Delicious Burger">
+        </div>
+
+    </div>
 </div>
 
 <section class="popular-meals">
     <h2>Popular Meals</h2>
+    <p>Discover some of our favorite meals.</p>
 
-    <div class="meal-list">
-        <div class="meal-card">
-            <h3>Classic Burger</h3>
-            <p>$8.99</p>
-        </div>
-
-        <div class="meal-card">
-            <h3>Pepperoni Pizza</h3>
-            <p>$12.99</p>
-        </div>
-
-        <div class="meal-card">
-            <h3>Grilled Chicken</h3>
-            <p>$11.99</p>
-        </div>
+    <div class="meal-list" id="popular-meals">
     </div>
 </section>
+
+<section class="home-services">
+
+    <h2>Why Choose FoodExpress?</h2>
+
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="service-card">
+                <h3>Fast Delivery</h3>
+                <p>Your favorite meals delivered to your door.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="service-card">
+                <h3>Fresh Meals</h3>
+                <p>Delicious meals prepared with care.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="service-card">
+                <h3>Secure Payment</h3>
+                <p>Order and pay online easily and securely.</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="home-bottom">
+    <h2>Ready to Order?</h2>
+    <p>Explore our menu and find your next favorite meal.</p>
+    <a href="/Meals" class="order-btn">Explore Menu</a>
+</section>
+<script type="module" src="~/js/home.js"></script>
